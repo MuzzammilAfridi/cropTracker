@@ -1,10 +1,20 @@
-# OSX
-#
+# macOS
 .DS_Store
 
-# Xcode
-#
-build/
+# Android / IntelliJ
+android/.gradle/
+android/app/build/
+android/.idea/
+*.iml
+local.properties
+.cxx/
+*.keystore
+!debug.keystore
+
+# iOS / Xcode
+ios/build/
+ios/DerivedData/
+ios/Pods/
 *.pbxuser
 !default.pbxuser
 *.mode1v3
@@ -13,58 +23,49 @@ build/
 !default.mode2v3
 *.perspectivev3
 !default.perspectivev3
-xcuserdata
+xcuserdata/
 *.xccheckout
 *.moved-aside
-DerivedData
-*.hmap
-*.ipa
 *.xcuserstate
 **/.xcode.env.local
 
-# Android/IntelliJ
-#
-build/
-.idea
-.gradle
-local.properties
-*.iml
-*.hprof
-.cxx/
-*.keystore
-!debug.keystore
-.kotlin/
-
-# node.js
-#
+# Node.js
 node_modules/
 npm-debug.log
 yarn-error.log
-
-# fastlane
-#
-# It is recommended to not store the screenshots in the git repo. Instead, use fastlane to re-generate the
-# screenshots whenever they are needed.
-# For more information about the recommended setup visit:
-# https://docs.fastlane.tools/best-practices/source-control/
-
-**/fastlane/report.xml
-**/fastlane/Preview.html
-**/fastlane/screenshots
-**/fastlane/test_output
-
-# Bundle artifact
-*.jsbundle
-
-# Ruby / CocoaPods
-**/Pods/
-/vendor/bundle/
-
-# Temporary files created by Metro to check the health of the file watcher
+*.log
+metro-cache/
 .metro-health-check*
 
-# testing
-/coverage
+# React Native Bundle
+*.jsbundle
+
+# Environment files
+.env
+.env.local
+.env.production
+.env.development
+
+# Expo / Metro / Watchman
+.expo/
+.expo-shared/
+.watchmanconfig
+
+# Test / Coverage
+coverage/
+__tests__/
+
+# Fastlane / CocoaPods
+**/fastlane/report.xml
+**/fastlane/Preview.html
+**/fastlane/screenshots/
+**/fastlane/test_output/
+vendor/bundle/
+
+# VS Code / IDE / OS
+.vscode/
+.idea/
+Thumbs.db
 
 # Yarn
 .yarn/*
@@ -73,3 +74,7 @@ yarn-error.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Cache
+*.tmp
+*.swp
