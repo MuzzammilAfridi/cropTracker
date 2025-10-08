@@ -1,14 +1,58 @@
-import { StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+import { Button, Pressable, StyleSheet, Text, TextInput, View, Dimensions } from 'react-native'
+import React, { useState } from 'react'
+import { useNavigation } from '@react-navigation/native';
+
+const { width, height } = Dimensions.get('window');
 
 const Form = () => {
+    const navigation = useNavigation();
+      const [cropName, setCropName] = useState('');
+  const [area, setArea] = useState('');
+  const [expectedYield, setExpectedYield] = useState('');
+  const [season, setSeason] = useState('');
   return (
-    <View>
-      <Text>Form</Text>
+    <View style={styles.container}>
+      <Text style={styles.title}>Add Crop</Text>
+      <TextInput placeholder="Crop name" value={cropName} onChangeText={setCropName} style={styles.input} />
+      <TextInput placeholder="Area" value={area} onChangeText={setArea} style={styles.input} />
+      <TextInput placeholder="Expected Yield" value={expectedYield} onChangeText={setExpectedYield} style={styles.input} />
+      <TextInput placeholder="Season" value={season} onChangeText={setSeason}   style={[styles.input]}  />
+       <Pressable onPress={()=>{navigation.navigate('ListOfCrops')}} style={styles.button}>
+                  <Text style={styles.buttonText}>Done</Text>
+              </Pressable>
     </View>
-  )
+  );
 }
 
 export default Form
 
-const styles = StyleSheet.create({})
+const styles = StyleSheet.create({
+  container:{
+    flex:1,
+    padding:10,
+    // justifyContent:'center',
+    marginTop:50
+},
+  title:{fontSize:25,marginBottom:18,textAlign:'center', fontWeight:'600'},
+  input:{borderWidth:1, borderColor: '#4FDCDC',padding:8,marginBottom:10,borderRadius: 10, fontSize:20,
+    width:'93%', height:'6.8%', alignSelf:'center'},
+        button: {
+    backgroundColor: '#075E54',
+    paddingVertical: 12,
+    alignItems: 'center',
+    justifyContent:'center',
+    borderRadius: 10,
+    marginTop: 10,
+    height: height * 0.07, // 7% of screen height
+    width:'93%',
+    marginHorizontal:'auto'
+  },
+  buttonText: {
+    fontSize: width*0.05,
+    fontFamily: 'OpenSans-Bold',
+    color: '#fff',
+    fontWeight: 'bold',
+    textAlign: 'center',
+    
+  },
+});

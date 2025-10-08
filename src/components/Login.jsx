@@ -28,7 +28,7 @@ const Login = () => {
             onChangeText={setPassword}
           />
 
-          <Pressable style={styles.button}>
+          <Pressable onPress={()=>navigation.navigate('Form')} style={styles.button}>
             <Text style={styles.buttonText}>Proceed</Text>
           </Pressable>
         </View>
