@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, Pressable, Image, Alert, Dimensions, TextInput } from 'react-native';
-
+import axios from 'axios';
 import React, { useState } from 'react'
 import { useNavigation } from '@react-navigation/native';
 
@@ -11,6 +11,35 @@ const Register = () => {
       const [name, setName] = useState('');
       const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+
+
+ const handleSignUp = async () => {
+  if (!name || !email || !password) {
+    Alert.alert('Error', 'Please fill all fields');
+    return;
+  }
+
+  try {
+    const response = await axios.post('http://10.0.2.2:4040/auth/register', {
+      name,
+      email,
+      password,
+    }, {
+      withCredentials: true, // needed if backend uses cookies
+    });
+
+    console.log('Register Response:', response.data);
+    Alert.alert('Success', 'Account created successfully');
+
+    // Optionally navigate to Login screen
+    navigation.navigate('Login');
+
+  } catch (err) {
+    console.error('Register Error:', err.response?.data || err.message);
+    Alert.alert('Error', err.response?.data?.message || 'Something went wrong');
+  }
+};
+
   return (
  <View style={styles.container}>
      
@@ -38,20 +67,21 @@ const Register = () => {
             onChangeText={setPassword}
           />
          
-        <Pressable style={styles.button}>
+        <Pressable style={styles.button} onPress={handleSignUp}>
             <Text style={styles.buttonText}>Proceed</Text>
         </Pressable>
       
         </View>
 
         <Text style={styles.bottomText}>
-          Exiting User ?{' '}
-          <Text
-            style={styles.link}
-            onPress={() => navigation.navigate('Login')}>
-            Login
-          </Text>
-        </Text>
+  Existing User?{' '}
+  <Text
+    style={styles.link}
+    onPress={() => navigation.navigate('Login')}>
+    Login
+  </Text>
+</Text>
+
       </View>
     </View>
   )

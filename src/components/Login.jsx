@@ -1,6 +1,8 @@
 import { View, Text, StyleSheet, Pressable, TextInput, Dimensions } from 'react-native';
 import React, { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
+import axios from 'axios';
+import { Alert } from 'react-native';
 
 const { width, height } = Dimensions.get('window');
 
@@ -8,6 +10,38 @@ const Login = () => {
   const navigation = useNavigation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+
+const handleLogin = async () => {
+  if (!email || !password) {
+    Alert.alert('Error', 'Please fill all fields');
+    return;
+  }
+
+  try {
+    const response = await axios.post(
+      'http://10.0.2.2:4040/auth/login', // Android emulator
+      {
+        email,
+        password,
+      },
+      {
+        withCredentials: true, // needed if backend uses HttpOnly cookie
+      }
+    );
+
+    console.log('Login Response:', response.data);
+
+    // Show success alert
+    Alert.alert('Success', 'Logged in successfully');
+
+    // Navigate to your main screen (Form in your example)
+    navigation.replace('MainApp');
+
+  } catch (err) {
+    console.error('Login Error:', err.response?.data || err.message);
+    Alert.alert('Error', err.response?.data?.message || 'Something went wrong');
+  }
+};
 
   return (
     <View style={styles.container}>
@@ -28,7 +62,7 @@ const Login = () => {
             onChangeText={setPassword}
           />
 
-          <Pressable onPress={()=>navigation.navigate('Form')} style={styles.button}>
+          <Pressable onPress={handleLogin} style={styles.button}>
             <Text style={styles.buttonText}>Proceed</Text>
           </Pressable>
         </View>

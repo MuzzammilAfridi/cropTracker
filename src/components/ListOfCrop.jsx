@@ -1,64 +1,70 @@
-import React, { useState } from 'react';
-import { FlatList, StyleSheet, Text, View, Image } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { FlatList, StyleSheet, Text, View, ActivityIndicator, Pressable, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import axios from 'axios';
+import { useNavigation, useIsFocused } from '@react-navigation/native';
+
+
+const { width, height } = Dimensions.get('window');
 
 const ListOfCrop = () => {
-  const [crops, setCrops] = useState([
-    { 
-      id: 1, 
-      name: 'Wheat', 
-      season: 'Rabi', 
-      sowingMonth: 'November', 
-      harvestingMonth: 'April',
-    //   image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Wheat_close-up.jpg/320px-Wheat_close-up.jpg'
-    },
-    { 
-      id: 2, 
-      name: 'Rice', 
-      season: 'Kharif', 
-      sowingMonth: 'June', 
-      harvestingMonth: 'October',
-    //   image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Rice_in_paddy_field.jpg/320px-Rice_in_paddy_field.jpg'
-    },
-    { 
-      id: 3, 
-      name: 'Maize', 
-      season: 'Kharif', 
-      sowingMonth: 'July', 
-      harvestingMonth: 'November',
-    //   image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Maize_field.JPG/320px-Maize_field.JPG'
-    },
-    { 
-      id: 4, 
-      name: 'Barley', 
-      season: 'Rabi', 
-      sowingMonth: 'October', 
-      harvestingMonth: 'March',
-    //   image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Barley_field.jpg/320px-Barley_field.jpg'
-    },
-  ]);
+  const isFocused = useIsFocused();
+  const navigation = useNavigation()
+  const [crops, setCrops] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchCrops = async () => {
+    try {
+      const response = await axios.get(
+        'http://10.0.2.2:4040/crops/all', 
+        { withCredentials: true } 
+      );
+      setCrops(response.data);
+      setLoading(false);
+    } catch (err) {
+      console.error('Error fetching crops:', err.response?.data || err.message);
+      setLoading(false);
+    }
+  };
+
+ useEffect(() => {
+    if (isFocused) {
+      fetchCrops();
+    }
+  }, [isFocused])
 
   const renderItem = ({ item }) => (
     <View style={styles.card}>
-      {/* <Image source={{ uri: item.image }} style={styles.image} resizeMode="cover" /> */}
       <View style={styles.textContainer}>
-        <Text style={styles.crop}>{item.name}</Text>
+        <Text style={styles.crop}>{item.cropName}</Text>
         <Text>Season: {item.season}</Text>
-        <Text>Sowing Month: {item.sowingMonth}</Text>
-        <Text>Harvesting Month: {item.harvestingMonth}</Text>
+        <Text>Area: {item.area}</Text>
+        <Text>Expected Yield: {item.expectedYield}</Text>
       </View>
     </View>
   );
 
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <ActivityIndicator size="large" color="#075E54" />
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.container}>
-        <Text style={styles.heading}>List of Crops</Text>
+      <Text style={styles.heading}>List of Crops</Text>
       <FlatList
         data={crops}
-        keyExtractor={(item) => item.id.toString()}
+        keyExtractor={(item) => item._id} // assuming MongoDB _id
         renderItem={renderItem}
         contentContainerStyle={{ paddingBottom: 16 }}
       />
+
+      <Pressable  onPress={() => navigation.navigate('Add Crop')}  style={styles.button}>
+                        <Text style={styles.buttonText}>Add</Text>
+                    </Pressable>
     </SafeAreaView>
   );
 };
@@ -76,14 +82,14 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     backgroundColor: '#fff',
    
-    // elevation: 3, 
+   
   },
   image: {
     width: 80,
     height: 80,
     borderRadius: 6,
     marginRight: 12,
-    backgroundColor: '#ccc', // fallback color while image loads
+    backgroundColor: '#ccc',
   },
   textContainer: { flex: 1, justifyContent: 'center' },
   crop: { fontWeight: 'bold', fontSize: 18, marginBottom: 4, },
@@ -96,5 +102,25 @@ const styles = StyleSheet.create({
     color:'#fff',
     paddingVertical:10,
     borderRadius:7
-  }
+  },
+
+          button: {
+    backgroundColor: '#075E54',
+    paddingVertical: 12,
+    alignItems: 'center',
+    justifyContent:'center',
+    borderRadius: 10,
+    marginTop: 10,
+    height: height * 0.07, 
+    width:'93%',
+    marginHorizontal:'auto'
+  },
+  buttonText: {
+    fontSize: width*0.05,
+    fontFamily: 'OpenSans-Bold',
+    color: '#fff',
+    fontWeight: 'bold',
+    textAlign: 'center',
+    
+  },
 });
